@@ -18,7 +18,9 @@ Todo cuelga de `es.cesguiro.bookstore.back.domain`:
 - `service`: interfaz `BookService` (`findAll()`, `findByIsbn(String)`, `create(Book)`).
 - `service.impl`: `BookServiceImpl`.
 
-Las búsquedas de un solo elemento en un repositorio devuelven `Optional`.
+Las búsquedas de un solo elemento en un repositorio devuelven `Optional`. `findAll()` devuelve `List<Book>`;
+`create(Book)` devuelve el `Book` guardado, tanto en el repositorio como en el service; `BookService.findByIsbn`
+devuelve `Book`.
 
 ## Modelo
 

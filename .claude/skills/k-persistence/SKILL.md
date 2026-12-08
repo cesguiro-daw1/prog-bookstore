@@ -25,7 +25,11 @@ Las búsquedas de un solo elemento devuelven `Optional`.
 
 - `BookDaoImpl()`: lista en memoria. `create` asigna `id = máximo + 1`. `findAll` devuelve una copia.
 - `BookDaoFile(Path file, List<BookEntity> initialBooks)`: un libro por línea, campos separados por tabuladores
-  y cuatro campos por autor al final. Si el fichero no existe, lo crea con `initialBooks`. Las `IOException` se
+  y cuatro campos por autor al final.
+  Orden: `id, isbn, title, synopsis, pageCount, publicationDate, basePrice, discountPercentage, publisherId,
+  publisherName` y, por cada autor, `id, name, nationality, biography`. Un valor `null` se escribe vacío; los
+  tabuladores y saltos de línea de un texto se cambian por espacios. `create` asigna `id = máximo + 1` y reescribe
+  el fichero. Si el fichero no existe, lo crea con `initialBooks`. Las `IOException` se
   envuelven en `UncheckedIOException`.
 - `SampleData` (visibilidad de paquete) contiene las editoriales y autores compartidos:
 
@@ -36,8 +40,18 @@ Las búsquedas de un solo elemento devuelven `Optional`.
 | | 3 Neil Gaiman |
 | | 4 Ursula K. Le Guin |
 
-- Libros iniciales: `9788445000663` El hobbit (Minotauro, autor 1), `9788497596800` Buenos presagios
-  (Debolsillo, autores 2 y 3) y `9788445077528` Un mago de Terramar (Minotauro, autor 4).
+
+Nacionalidad y biografía: Tolkien (Británica, «Filólogo y escritor.»), Pratchett (Británica, «Creador de
+Mundodisco.»), Gaiman (Británica, «Autor de novelas y cómics.») y Le Guin (Estadounidense, «Autora de
+Terramar.»).
+
+`BookDaoImpl()` nace con estos libros:
+
+| id | ISBN | Título | Sinopsis | Págs. | Fecha | Precio | Dto. | Editorial | Autores |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 9788445000663 | El hobbit | El viaje de Bilbo Bolsón. | 288 | 1937-09-21 | 19.95 | 0 | 1 | 1 |
+| 2 | 9788497596800 | Buenos presagios | Un ángel y un demonio contra el fin del mundo. | 384 | 1990-05-01 | 12.95 | 10 | 2 | 2, 3 |
+| 3 | 9788445077528 | Un mago de Terramar | El aprendizaje del mago Ged. | 224 | 1968-11-01 | 17.50 | 5 | 1 | 4 |
 
 ## Reglas de negocio
 

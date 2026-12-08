@@ -30,7 +30,10 @@ ni ISBN, ni campos obligatorios.
 
 ## DTO y mappers
 
-- Entra y sale siempre un DTO dentro de `Response<T>`, nunca el modelo.
+- Entra y sale siempre un DTO dentro de `Response<T>`, nunca el modelo. `findAll` devuelve
+  `Response<List<BookResponse>>`; `findByIsbn` y `create`, `Response<BookResponse>`.
+- Tipos de los DTO: los mismos que en `Book` (`int pageCount`, `LocalDate publicationDate`,
+  `BigDecimal basePrice` y `price`, `int discountPercentage`).
 - `BookResponse` no lleva `id`, precio base ni descuento; lleva el precio ya calculado.
 - `toDomain` crea el libro con `id` 0. Sin `publisherId`, la editorial es `null`; sin `authorIds`, la lista está
   vacía: `Book` los rechaza con su mensaje.
