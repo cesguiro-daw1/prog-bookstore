@@ -9,6 +9,19 @@ commit y su tag, así que puedes ver el código tal como queda al terminarlo.
 |---|---|
 | [07 - Paquetes, librerías y Maven](https://cesguiro.es/doku.php?id=clase:daw:prog:librerias) | `t07-ej1` … `t07-ej5` |
 | [08 - Arquitectura por capas](https://cesguiro.es/doku.php?id=clase:daw:prog:arquitectura) | `t08-ej1` … `t08-ej9` (ejercicios 9.1 a 9.9) |
+| [09 - APIs REST](https://cesguiro.es/doku.php?id=clase:daw:prog:api) | `t09-ej1` … `t09-ej6` (ejercicios 8.1 a 8.6) |
+
+## Tema 09
+
+El diseño de la API (ejercicios 8.1 y 8.2) está en [docs/t09-api.md](docs/t09-api.md). Los de Jackson (8.3 a 8.6)
+son un proyecto aparte, en `json/`:
+
+```bash
+cd json
+mvn compile exec:java -Dexec.mainClass=es.cesguiro.bookstore.json.FirstJson   # 8.3
+```
+
+Los otros son `ListRoundTrip` (8.4), `DatesAndNames` (8.5) e `InvalidJson` (8.6).
 
 ## Uso
 
