@@ -9,5 +9,9 @@ public interface AuthService {
 
     TokenPair login(String username, String password);
 
+    TokenPair refresh(String refreshToken);
+
+    void logout(String refreshToken);
+
     Optional<AuthenticatedUser> authenticate(String accessToken);
 }

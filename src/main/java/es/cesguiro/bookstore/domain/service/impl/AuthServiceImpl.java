@@ -2,6 +2,7 @@ package es.cesguiro.bookstore.domain.service.impl;
 
 import es.cesguiro.bookstore.domain.dto.TokenPair;
 import es.cesguiro.bookstore.domain.exception.InvalidCredentialsException;
+import es.cesguiro.bookstore.domain.exception.InvalidTokenException;
 import es.cesguiro.bookstore.domain.model.AuthToken;
 import es.cesguiro.bookstore.domain.model.AuthenticatedUser;
 import es.cesguiro.bookstore.domain.model.TokenType;
@@ -10,6 +11,8 @@ import es.cesguiro.bookstore.domain.repository.TokenRepository;
 import es.cesguiro.bookstore.domain.repository.UserRepository;
 import es.cesguiro.bookstore.domain.security.Tokens;
 import es.cesguiro.bookstore.domain.service.AuthService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,8 @@ import java.util.UUID;
 
 @Service
 public class AuthServiceImpl implements AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
@@ -58,12 +63,41 @@ public class AuthServiceImpl implements AuthService {
         return issueTokens(user.id(), UUID.randomUUID().toString());
     }
 
+    // synchronized: dos renovaciones a la vez no pueden consumir el mismo token
+    @Override
+    public synchronized TokenPair refresh(String refreshToken) {
+        AuthToken token = findRefreshToken(refreshToken);
+
+        if (token.consumed()) {
+            log.warn("Refresh token reused by user {}: session revoked", token.userId());
+            tokenRepository.deleteByFamily(token.familyId());
+            throw new InvalidTokenException();
+        }
+
+        tokenRepository.save(token.consume());
+        return issueTokens(token.userId(), token.familyId());
+    }
+
+    @Override
+    public synchronized void logout(String refreshToken) {
+        tokenRepository.deleteByFamily(findRefreshToken(refreshToken).familyId());
+    }
+
     @Override
     public Optional<AuthenticatedUser> authenticate(String accessToken) {
         return tokenRepository.findByHash(Tokens.hash(accessToken))
                 .filter(token -> token.type() == TokenType.ACCESS && !isExpired(token))
                 .flatMap(token -> userRepository.findById(token.userId()))
                 .map(user -> new AuthenticatedUser(user.id(), user.role()));
+    }
+
+    private AuthToken findRefreshToken(String refreshToken) {
+        if (refreshToken == null) {
+            throw new InvalidTokenException();
+        }
+        return tokenRepository.findByHash(Tokens.hash(refreshToken))
+                .filter(token -> token.type() == TokenType.REFRESH && !isExpired(token))
+                .orElseThrow(InvalidTokenException::new);
     }
 
     private TokenPair issueTokens(long userId, String familyId) {

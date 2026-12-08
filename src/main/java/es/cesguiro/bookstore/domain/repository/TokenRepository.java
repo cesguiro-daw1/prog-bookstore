@@ -9,4 +9,6 @@ public interface TokenRepository {
     void save(AuthToken token);
 
     Optional<AuthToken> findByHash(String hash);
+
+    void deleteByFamily(String familyId);
 }
