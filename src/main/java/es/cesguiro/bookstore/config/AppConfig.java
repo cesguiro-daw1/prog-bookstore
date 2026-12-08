@@ -25,7 +25,10 @@ public class AppConfig {
 
     @Bean
     public RestClient distributorRestClient(RestClient.Builder builder,
-                                            @Value("${app.distributor.url}") String url) {
-        return builder.baseUrl(url).build();
+                                            @Value("${app.distributor.url}") String url,
+                                            @Value("${app.distributor.api-key}") String apiKey) {
+        return builder.baseUrl(url)
+                .defaultHeader("X-API-Key", apiKey)   // en todas las peticiones
+                .build();
     }
 }
