@@ -1,6 +1,6 @@
 # Contrato de la API de libros
 
-## Ejercicio 8.1: endpoints
+## Ejercicio 9.1: endpoints
 
 | Operación | Método y URL | Éxito | Errores | DTO de entrada | DTO de salida |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Un `page` o `size` que no sea un número válido responde `400`. Una búsqueda s
 
 La página añade a `content` los campos `page`, `size`, `totalElements` y `totalPages`.
 
-## Ejercicio 8.2: contrato de error
+## Ejercicio 9.2: contrato de error
 
 ```java
 public record ApiError(int status, String message, Instant timestamp) {
