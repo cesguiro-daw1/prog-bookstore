@@ -52,7 +52,8 @@ public class BookController {
 
     @GetMapping("/{isbn}")
     public BookResponse findByIsbn(@PathVariable String isbn) {
-        return BookMapper.toResponse(bookService.findByIsbn(isbn));
+        Book book = bookService.findByIsbn(isbn);   // si no existe, 404 sin preguntar fuera
+        return BookMapper.toResponse(book, bookService.findAvailability(isbn));
     }
 
     @PostMapping

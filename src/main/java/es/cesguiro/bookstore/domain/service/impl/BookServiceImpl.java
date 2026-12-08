@@ -2,31 +2,42 @@ package es.cesguiro.bookstore.domain.service.impl;
 
 import org.springframework.stereotype.Service;
 import es.cesguiro.bookstore.domain.exception.BusinessException;
+import es.cesguiro.bookstore.domain.exception.DistributorException;
 import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.domain.model.Author;
+import es.cesguiro.bookstore.domain.model.Availability;
 import es.cesguiro.bookstore.domain.model.Book;
 import es.cesguiro.bookstore.domain.model.Page;
 import es.cesguiro.bookstore.domain.model.Publisher;
 import es.cesguiro.bookstore.domain.repository.AuthorRepository;
+import es.cesguiro.bookstore.domain.repository.AvailabilityRepository;
 import es.cesguiro.bookstore.domain.repository.BookRepository;
 import es.cesguiro.bookstore.domain.repository.PublisherRepository;
 import es.cesguiro.bookstore.domain.service.BookService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class BookServiceImpl implements BookService {
 
+    private static final Logger log = LoggerFactory.getLogger(BookServiceImpl.class);
+
     private final BookRepository bookRepository;
     private final PublisherRepository publisherRepository;
     private final AuthorRepository authorRepository;
+    private final AvailabilityRepository availabilityRepository;
 
     public BookServiceImpl(BookRepository bookRepository,
                            PublisherRepository publisherRepository,
-                           AuthorRepository authorRepository) {
+                           AuthorRepository authorRepository,
+                           AvailabilityRepository availabilityRepository) {
         this.bookRepository = bookRepository;
         this.publisherRepository = publisherRepository;
         this.authorRepository = authorRepository;
+        this.availabilityRepository = availabilityRepository;
     }
 
     @Override
@@ -39,6 +50,17 @@ public class BookServiceImpl implements BookService {
         return bookRepository.findByIsbn(isbn)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No existe ningún libro con el ISBN " + isbn));
+    }
+
+    @Override
+    public Optional<Availability> findAvailability(String isbn) {
+        try {
+            return availabilityRepository.findByIsbn(isbn);
+        } catch (DistributorException e) {
+            // Regla: si la distribuidora falla, el libro se muestra sin disponibilidad
+            log.warn("Disponibilidad desconocida para {}", isbn, e);
+            return Optional.empty();
+        }
     }
 
     @Override

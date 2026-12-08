@@ -12,5 +12,6 @@ public record BookResponse(
         LocalDate publicationDate,
         BigDecimal price,
         String publisher,
-        List<String> authors) {
+        List<String> authors,
+        AvailabilityResponse availability) {
 }
