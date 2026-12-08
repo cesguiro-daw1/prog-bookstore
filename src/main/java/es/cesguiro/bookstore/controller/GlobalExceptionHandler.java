@@ -2,6 +2,7 @@ package es.cesguiro.bookstore.controller;
 
 import es.cesguiro.bookstore.controller.dto.ApiError;
 import es.cesguiro.bookstore.domain.exception.BusinessException;
+import es.cesguiro.bookstore.domain.exception.InvalidCredentialsException;
 import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusiness(BusinessException e) {
         return error(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> handleUnauthorized(RuntimeException e) {
+        return error(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
