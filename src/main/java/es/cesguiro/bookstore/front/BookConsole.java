@@ -55,6 +55,7 @@ public class BookConsole {
         IO.println("Publicación: " + book.getPublicationDate());
         IO.println("Precio base: " + book.getBasePrice() + " €");
         IO.println("Descuento: " + book.getDiscountPercentage() + " %");
+        IO.println("Precio: " + book.getPrice() + " €");
         IO.println("Editorial: " + book.getPublisher().getName());
         IO.println("Autores:");
         for (Author author : book.getAuthors()) {

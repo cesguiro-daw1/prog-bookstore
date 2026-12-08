@@ -1,10 +1,15 @@
 package es.cesguiro.bookstore.back.domain.model;
 
+import es.cesguiro.bookstore.back.domain.exception.BusinessException;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
 public class Book {
+
+    private static final int MAX_DISCOUNT = 50;
 
     private final long id;
     private final String isbn;
@@ -20,6 +25,27 @@ public class Book {
     public Book(long id, String isbn, String title, String synopsis, int pageCount,
                 LocalDate publicationDate, BigDecimal basePrice, int discountPercentage,
                 Publisher publisher, List<Author> authors) {
+        if (isbn == null || isbn.isBlank()) {
+            throw new BusinessException("El ISBN es obligatorio");
+        }
+        if (title == null || title.isBlank()) {
+            throw new BusinessException("El título es obligatorio");
+        }
+        if (basePrice == null) {
+            throw new BusinessException("El precio base es obligatorio");
+        }
+        if (publisher == null) {
+            throw new BusinessException("La editorial es obligatoria");
+        }
+        if (discountPercentage < 0 || discountPercentage > MAX_DISCOUNT) {
+            throw new BusinessException("El descuento debe estar entre 0 y " + MAX_DISCOUNT + " %");
+        }
+        if (authors == null || authors.isEmpty()) {
+            throw new BusinessException("El libro necesita al menos un autor");
+        }
+        if (authors.stream().map(Author::getId).distinct().count() < authors.size()) {
+            throw new BusinessException("Hay autores repetidos");
+        }
         this.id = id;
         this.isbn = isbn;
         this.title = title;
@@ -29,7 +55,7 @@ public class Book {
         this.basePrice = basePrice;
         this.discountPercentage = discountPercentage;
         this.publisher = publisher;
-        this.authors = authors;
+        this.authors = List.copyOf(authors);
     }
 
     public long getId() {
@@ -70,6 +96,12 @@ public class Book {
 
     public List<Author> getAuthors() {
         return authors;
+    }
+
+    public BigDecimal getPrice() {
+        return basePrice
+                .multiply(BigDecimal.valueOf(100 - discountPercentage))
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 
     @Override
