@@ -77,6 +77,21 @@ class BookTest {
     }
 
     @Test
+    void rejectsBasePriceOutOfRange() {
+        for (String price : List.of("-1", "10000.01", "1e100000000", "1e-100000000")) {
+            assertThrows(BusinessException.class,
+                    () -> book(ISBN, TITLE, new BigDecimal(price), 0, PUBLISHER, AUTHORS));
+        }
+    }
+
+    @Test
+    void rejectsBookWithoutPages() {
+        assertThrows(BusinessException.class,
+                () -> new Book(1, ISBN, TITLE, "...", 0, LocalDate.of(2018, 1, 6),
+                        BASE_PRICE, 0, PUBLISHER, AUTHORS));
+    }
+
+    @Test
     void rejectsBookWithoutPublisher() {
         assertThrows(BusinessException.class,
                 () -> book(ISBN, TITLE, BASE_PRICE, 0, null, AUTHORS));

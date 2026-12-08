@@ -63,8 +63,9 @@ public class BookServiceImpl implements BookService {
         }
     }
 
+    // synchronized: dos altas a la vez no pueden pasar la comprobación del ISBN
     @Override
-    public Book create(Book book) {
+    public synchronized Book create(Book book) {
         if (bookRepository.findByIsbn(book.getIsbn()).isPresent()) {
             throw new BusinessException("Ya existe un libro con el ISBN " + book.getIsbn());
         }
