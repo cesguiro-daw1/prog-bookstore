@@ -1,5 +1,6 @@
 package es.cesguiro.bookstore.domain.service.impl;
 
+import es.cesguiro.bookstore.auth.UserPrincipal;
 import es.cesguiro.bookstore.domain.dto.TokenPair;
 import es.cesguiro.bookstore.domain.exception.InvalidCredentialsException;
 import es.cesguiro.bookstore.domain.model.AuthToken;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -56,6 +58,14 @@ public class AuthServiceImpl implements AuthService {
         return issueTokens(user.getId(), UUID.randomUUID().toString());
     }
 
+    @Override
+    public Optional<UserPrincipal> authenticate(String accessToken) {
+        return tokenRepository.findByHash(Tokens.hash(accessToken))
+                .filter(token -> token.type() == TokenType.ACCESS && !isExpired(token))
+                .flatMap(token -> userRepository.findById(token.userId()))
+                .map(user -> new UserPrincipal(user.getId(), user.getRole()));
+    }
+
     private TokenPair issueTokens(long userId, String familyId) {
         String accessToken = Tokens.generate();
         String refreshToken = Tokens.generate();
@@ -68,5 +78,9 @@ public class AuthServiceImpl implements AuthService {
         Instant expiresAt = Instant.now(clock).plus(ttl);
         tokenRepository.save(
                 new AuthToken(Tokens.hash(value), type, familyId, userId, expiresAt, false));
+    }
+
+    private boolean isExpired(AuthToken token) {
+        return !Instant.now(clock).isBefore(token.expiresAt());
     }
 }
