@@ -34,6 +34,7 @@ public class AuthServiceImpl implements AuthService {
     private final Clock clock;
     private final Duration accessTtl;
     private final Duration refreshTtl;
+    private final String dummyHash;
 
     public AuthServiceImpl(UserRepository userRepository,
                            TokenRepository tokenRepository,
@@ -47,6 +48,7 @@ public class AuthServiceImpl implements AuthService {
         this.clock = clock;
         this.accessTtl = accessTtl;
         this.refreshTtl = refreshTtl;
+        this.dummyHash = passwordEncoder.encode("dummy");
     }
 
     @Override
@@ -54,9 +56,12 @@ public class AuthServiceImpl implements AuthService {
         if (username == null || password == null) {
             throw new InvalidCredentialsException();
         }
-        // Mismo error si no existe el usuario o si falla la contraseña
-        User user = userRepository.findByUsername(username)
-                .filter(found -> passwordEncoder.matches(password, found.passwordHash()))
+        // Mismo error si no existe el usuario o si falla la contraseña, y en el mismo tiempo:
+        // si no existe, se compara igualmente con un hash de relleno
+        Optional<User> found = userRepository.findByUsername(username);
+        boolean matches = passwordEncoder.matches(password,
+                found.map(User::passwordHash).orElse(dummyHash));
+        User user = found.filter(u -> matches)
                 .orElseThrow(InvalidCredentialsException::new);
 
         // Cada login abre una familia de tokens nueva

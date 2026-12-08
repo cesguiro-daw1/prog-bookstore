@@ -32,11 +32,51 @@ Todo cuelga de `es.cesguiro.bookstore.domain`:
 - `Book.withRelations(Publisher, List<Author>)` devuelve una copia con la editorial y los autores completos.
 - `authors` se guarda con `List.copyOf`.
 
+## Autenticación
+
+- `model`: `Role` (`ADMIN`, `USER`), record `User(long id, String username, String passwordHash, Role role)`,
+  `TokenType` (`ACCESS`, `REFRESH`), record `AuthToken(String hash, TokenType type, String familyId, long userId,
+  Instant expiresAt, boolean consumed)` con `consume()` (copia consumida) y record
+  `AuthenticatedUser(long userId, Role role)`.
+- `dto`: record `TokenPair(String accessToken, String refreshToken)`.
+- `security`: `Tokens`, estática: `generate()` (32 bytes de `SecureRandom` en Base64 URL sin relleno) y
+  `hash(String)` (SHA-256 en hexadecimal).
+- `exception`: `InvalidCredentialsException` e `InvalidTokenException`, sin parámetros y con su mensaje.
+- `repository`: `UserRepository` (`findById(long)`, `findByUsername(String)`, con `Optional`) y `TokenRepository`
+  (`void save(AuthToken)`, `Optional<AuthToken> findByHash(String)`, `void deleteByFamily(String)`).
+- `service`: `AuthService`: `TokenPair login(String username, String password)`, `TokenPair refresh(String)`,
+  `void logout(String)` y `Optional<AuthenticatedUser> authenticate(String accessToken)`.
+
+`AuthServiceImpl(UserRepository, TokenRepository, PasswordEncoder, Clock, @Value("${app.auth.access-ttl}")
+Duration, @Value("${app.auth.refresh-ttl}") Duration)`:
+
+- `login`: `null` o credenciales erróneas → `InvalidCredentialsException`, igual exista o no el usuario y **en el
+  mismo tiempo**: si no existe, compara con un hash de relleno generado en el constructor. Cada login abre una
+  familia (`UUID`).
+- `refresh` y `logout` son `synchronized` y solo aceptan un refresh token sin caducar. Cada refresh token sirve una
+  vez (se guarda consumido y se emite otro par de la misma familia). Si llega consumido: `warn`, borrar la familia
+  e `InvalidTokenException`. `logout` borra la familia.
+- `authenticate`: solo tokens de acceso sin caducar.
+- Un token caduca en el instante `expiresAt`, medido con el `Clock`.
+
+## Secretos
+
+Contraseñas y tokens **nunca se guardan ni se registran en claro**: de la contraseña, el hash BCrypt
+(`PasswordEncoder`); del token, `Tokens.hash`. Tampoco van al log las API Keys ni la cabecera `Authorization`.
+
+## Permisos
+
+Los que dependen del rol y la ruta los deciden los filtros. Los que dependen **de los datos** («cada usuario solo
+ve sus pedidos») son reglas de negocio: van en el service, que recibe el `AuthenticatedUser` como parámetro.
+
 ## Reglas de negocio
 
 En el constructor de `Book` (se comprueban mirando solo el objeto), con `BusinessException`:
 
 - ISBN, título, precio base y editorial obligatorios (los textos, tampoco en blanco).
+- Precio base entre 0 y 10000, ambos incluidos, con 2 decimales como máximo (`scale() <= 2`): un `BigDecimal`
+  enorme llega en pocos bytes y agota la memoria al mostrarlo.
+- Número de páginas positivo.
 - El ISBN tiene 13 dígitos sin guiones y la suma de sus dígitos, multiplicados por 1 y 3 alternativamente, es
   múltiplo de 10.
 - Descuento entre 0 y 50 %, ambos incluidos.
@@ -47,7 +87,7 @@ El precio no se guarda.
 
 En `BookServiceImpl` (exigen consultar datos):
 
-- `create`: el ISBN no puede existir ya; la editorial y todos los autores deben existir. Si no, `BusinessException`.
+- `create` es `synchronized` (dos altas simultáneas no pueden repetir ISBN): el ISBN no puede existir ya; la editorial y todos los autores deben existir. Si no, `BusinessException`.
   Guarda el libro con las relaciones completas.
 - `update`: el libro debe existir (`ResourceNotFoundException`); editorial y autores, como en `create`.
 - `delete`: el libro debe existir (`ResourceNotFoundException`).
@@ -61,8 +101,8 @@ Cuando falla un dato sin el que la operación sigue teniendo sentido (la disponi
 
 ## Reglas de dependencia (DIP)
 
-- `domain` solo importa del JDK y de `domain`. Única excepción, `BookServiceImpl`: la anotación `@Service` y el
-  `Logger` de SLF4J.
+- `domain` solo importa del JDK y de `domain`. Excepciones, solo en `service.impl`: `@Service`, `@Value`, el
+  `Logger` de SLF4J y el `PasswordEncoder` de `spring-security-crypto`.
 - Ninguna otra anotación ni clase de Spring (nada de `@ResponseStatus` en las excepciones).
 - Las interfaces de repositorio son del dominio; las implementa `persistence`.
 

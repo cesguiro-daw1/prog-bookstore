@@ -1,6 +1,6 @@
 ---
 name: k-presentation
-description: Reglas de la capa de presentación REST con Spring (controller, DTO, mapper, manejador de errores y filtro). Úsala cuando crees o modifiques endpoints, controllers, requests, responses, códigos de estado o errores de la API.
+description: Reglas de la capa de presentación REST con Spring (controller, DTO, mapper, manejador de errores y filtro). Úsala cuando crees o modifiques endpoints, controllers, requests, responses, códigos de estado, errores, filtros, autenticación o permisos de la API.
 ---
 
 # Presentación
@@ -9,7 +9,7 @@ description: Reglas de la capa de presentación REST con Spring (controller, DTO
 
 La skill se llama `presentation`; el paquete, `es.cesguiro.bookstore.controller`:
 
-- `BookController`, `DistributorBookController` y `GlobalExceptionHandler`.
+- `BookController`, `DistributorBookController`, `AuthController` y `GlobalExceptionHandler`.
 - `dto`: records `BookCreateRequest(isbn, title, synopsis, pageCount, publicationDate, basePrice,
   discountPercentage, Long publisherId, List<Long> authorIds)`, `BookUpdateRequest` (igual, sin `isbn`),
   `BookResponse(isbn, title, synopsis, pageCount, publicationDate, price, String publisher, List<String> authors,
@@ -22,9 +22,14 @@ La skill se llama `presentation`; el paquete, `es.cesguiro.bookstore.controller`
   `toResponse(Book)`, `toResponse(Book, Optional<Availability>)`, `toSummaryResponse` y `toPageResponse`; y
   `NewReleaseMapper.toDomain(NewReleaseRequest)`, con descuento 0. Cada mapper es independiente: no usa métodos
   del otro.
-- `filter`: `AuditLogFilter` (`OncePerRequestFilter`, `@Component`): registra método, ruta, estado y duración.
+- `filter`: `AuditLogFilter`, `ApiKeyFilter`, `AuthenticationFilter`, `AuthorizationFilter` (todos
+  `OncePerRequestFilter` y `@Component`) y `ErrorWriter`.
+- Para la autenticación: records `LoginRequest(username, password)`, `RefreshRequest(refreshToken)` y
+  `TokenResponse(accessToken, refreshToken)`, y `AuthMapper.toResponse(TokenPair)`.
 - `es.cesguiro.bookstore.config.AppConfig` (`@Configuration`) declara el `@Bean Clock` y el
-  `@Bean RestClient distributorRestClient(RestClient.Builder, @Value("${app.distributor.url}") String)`.
+  `@Bean RestClient distributorRestClient(RestClient.Builder, @Value("${app.distributor.url}") String,
+  @Value("${app.distributor.api-key}") String)`, que envía la clave en `X-API-Key` en todas las peticiones, y el
+  `@Bean PasswordEncoder` (`BCryptPasswordEncoder`).
 
 ## Cuándo crear un controller nuevo
 
@@ -67,12 +72,33 @@ si no, `ResponseStatusException` con `400`. `page` vale 0 por defecto.
 |---|---|
 | `POST` | `201` sin cuerpo, con `Location` a `/api/v1/books/{isbn}` |
 
+## Filtros y seguridad
+
+| Orden | Filtro | Qué hace |
+|---|---|---|
+| 1 | `AuditLogFilter` | Registra también las peticiones rechazadas |
+| 2 | `ApiKeyFilter` | Solo en `/api/distributor/`: compara `X-API-Key` con `app.api-key` usando `MessageDigest.isEqual`; `401` «Invalid API key». Si la clave configurada está vacía, la aplicación no arranca |
+| 2 | `AuthenticationFilter` | `Authorization: Bearer <token>`; sin token válido, `401` «Authentication required» con `WWW-Authenticate: Bearer`. Deja el usuario en el atributo `USER` |
+| 3 | `AuthorizationFilter` | Si hay usuario y no es `ADMIN`, `403` «Access denied» |
+
+- Sin token: `GET /api/v1/books` y `GET /api/v1/books/{isbn}`, `/api/v1/auth/**` y `/api/distributor/**`. Se
+  enumera lo público: todo lo demás exige token.
+- Las rutas se comparan con `getServletPath()`, **nunca** con `getRequestURI()`.
+- El rol sale del token, nunca de un dato que envíe el cliente.
+- `ErrorWriter(JsonMapper, Clock)` escribe el `ApiError` desde los filtros (`GlobalExceptionHandler` no los ve).
+
+| Operación (`/api/v1/auth`) | Éxito |
+|---|---|
+| `POST /login`, `POST /refresh` | `200` con `TokenResponse` |
+| `POST /logout` | `204` |
+
 ## Errores
 
 - El controller no tiene `try-catch`.
 - `GlobalExceptionHandler` (`@RestControllerAdvice`) **extiende `ResponseEntityExceptionHandler`**, sobrescribe
   `handleExceptionInternal` para responder con `ApiError` y usa el `Clock`.
-- `ResourceNotFoundException` → `404`; `BusinessException` → `422`; cualquier otra → `500` con mensaje genérico y
+- `ResourceNotFoundException` → `404`; `BusinessException` → `422`; `InvalidCredentialsException` e
+  `InvalidTokenException` → `401`; cualquier otra → `500` con mensaje genérico y
   la traza solo en el log.
 
 ## Inyección de dependencias

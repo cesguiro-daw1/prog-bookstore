@@ -25,6 +25,15 @@ Para la disponibilidad: `dao.StockDao` (`Optional<StockEntity> findByIsbn(String
 distribuidora), `repository.impl.AvailabilityRepositoryImpl` y `repository.mapper.StockEntityMapper` (solo
 `toDomain`).
 
+Para la autenticación, con el mismo patrón (interfaz, implementación, mapper y repositorio):
+
+- `UserEntity(long id, String username, String passwordHash, String role)`; `UserDao` / `UserDaoImpl`, lista fija
+  con `admin` (id 1, `ADMIN`, contraseña `admin1234`) y `ana` (id 2, `USER`, `ana1234`). Solo se escribe el hash
+  BCrypt; la contraseña, únicamente en un comentario.
+- `TokenEntity(String hash, String type, String familyId, long userId, Instant expiresAt, boolean consumed)`;
+  `TokenDao` / `TokenDaoImpl`, `ConcurrentHashMap` por hash. `deleteByFamily` borra todos los de la familia.
+  Se guarda el hash, nunca el token.
+
 Las búsquedas de un solo elemento devuelven `Optional`.
 
 ## DAO

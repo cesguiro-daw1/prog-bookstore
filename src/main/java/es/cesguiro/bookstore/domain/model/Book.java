@@ -10,6 +10,7 @@ import java.util.List;
 public class Book {
 
     private static final int MAX_DISCOUNT = 50;
+    private static final BigDecimal MAX_PRICE = new BigDecimal("10000");
 
     private final long id;
     private final String isbn;
@@ -36,6 +37,13 @@ public class Book {
         }
         if (basePrice == null) {
             throw new BusinessException("El precio base es obligatorio");
+        }
+        // Con un precio como 1e100000000, mostrar el libro agota la memoria
+        if (basePrice.signum() < 0 || basePrice.scale() > 2 || basePrice.compareTo(MAX_PRICE) > 0) {
+            throw new BusinessException("El precio base debe estar entre 0 y " + MAX_PRICE + ", con 2 decimales");
+        }
+        if (pageCount < 1) {
+            throw new BusinessException("El número de páginas debe ser positivo");
         }
         if (publisher == null) {
             throw new BusinessException("La editorial es obligatoria");
