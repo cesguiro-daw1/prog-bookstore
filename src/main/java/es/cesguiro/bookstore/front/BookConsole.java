@@ -4,6 +4,12 @@ import es.cesguiro.bookstore.back.controller.BookController;
 import es.cesguiro.bookstore.back.controller.dto.Response;
 import es.cesguiro.bookstore.back.domain.model.Author;
 import es.cesguiro.bookstore.back.domain.model.Book;
+import es.cesguiro.bookstore.back.domain.service.BookService;
+import es.cesguiro.bookstore.back.domain.service.impl.BookServiceImpl;
+import es.cesguiro.bookstore.back.persistence.dao.BookDao;
+import es.cesguiro.bookstore.back.persistence.dao.impl.BookDaoImpl;
+import es.cesguiro.bookstore.back.persistence.repository.BookRepository;
+import es.cesguiro.bookstore.back.persistence.repository.impl.BookRepositoryImpl;
 
 import java.util.List;
 
@@ -11,7 +17,10 @@ public class BookConsole {
 
     static void main() {
         Menu menu = new Menu();
-        BookController bookController = new BookController();
+        BookDao bookDao = new BookDaoImpl();
+        BookRepository bookRepository = new BookRepositoryImpl(bookDao);
+        BookService bookService = new BookServiceImpl(bookRepository);
+        BookController bookController = new BookController(bookService);
         String option;
 
         do {
