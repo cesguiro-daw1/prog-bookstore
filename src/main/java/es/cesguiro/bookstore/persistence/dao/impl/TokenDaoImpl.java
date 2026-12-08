@@ -23,4 +23,9 @@ public class TokenDaoImpl implements TokenDao {
     public Optional<TokenEntity> findByHash(String hash) {
         return Optional.ofNullable(tokens.get(hash));
     }
+
+    @Override
+    public void deleteByFamily(String familyId) {
+        tokens.values().removeIf(token -> token.familyId().equals(familyId));
+    }
 }

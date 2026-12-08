@@ -26,4 +26,9 @@ public class TokenRepositoryImpl implements TokenRepository {
     public Optional<AuthToken> findByHash(String hash) {
         return tokenDao.findByHash(hash).map(TokenEntityMapper::toDomain);
     }
+
+    @Override
+    public void deleteByFamily(String familyId) {
+        tokenDao.deleteByFamily(familyId);
+    }
 }
