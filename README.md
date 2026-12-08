@@ -9,7 +9,9 @@ commit y su tag, así que puedes ver el código tal como queda al terminarlo.
 |---|---|
 | [07 - Paquetes, librerías y Maven](https://cesguiro.es/doku.php?id=clase:daw:prog:librerias) | `t07-ej1` … `t07-ej5` |
 | [08 - Arquitectura por capas](https://cesguiro.es/doku.php?id=clase:daw:prog:arquitectura) | `t08-ej1` … `t08-ej9` (ejercicios 8.1 a 8.9) |
+| [08.2 - Skills y agentes](https://cesguiro.es/doku.php?id=clase:daw:prog:ia_skills) | `t08.2-ej1` … `t08.2-ej6` (ejercicios 9.1 a 9.6) |
 | [09 - APIs REST](https://cesguiro.es/doku.php?id=clase:daw:prog:api) | `t09-ej1` … `t09-ej6` (ejercicios 9.1 a 9.6) |
+| [10 - Spring Boot](https://cesguiro.es/doku.php?id=clase:daw:prog:spring) | `t10-ej1` … `t10-ej8` |
 
 ## Tema 09
 
@@ -25,17 +27,36 @@ Los otros son `ListRoundTrip` (9.4), `DatesAndNames` (9.5) e `InvalidJson` (9.6)
 
 ## Uso
 
-Necesitas JDK 25 y Maven.
+Necesitas JDK 25.
 
 ```bash
 git clone https://github.com/cesguiro-daw1/prog-bookstore.git
 cd prog-bookstore
-git checkout t08-ej9          # el ejercicio que quieras ver
+git checkout t10-ej8          # el ejercicio que quieras ver
+```
+
+Desde el tema 10 es una API con Spring Boot en el puerto 8080 (configurable en `.env`, ver `.env.example`):
+
+```bash
+./mvnw spring-boot:run
+curl -i http://localhost:8080/api/v1/books
+```
+
+Hasta el tema 08.2 (`t07-…`, `t08-…`) es una aplicación de consola, y necesitas Maven:
+
+```bash
 mvn clean verify
 java -cp target/classes es.cesguiro.bookstore.front.BookConsole
 ```
 
-Para crear un libro: editoriales `1` (Minotauro) y `2` (Debolsillo); autores `1` a `4`. Desde `t08-ej8`
-los libros se guardan en `books.txt`.
+Para crear un libro: editoriales `1` (Minotauro) y `2` (Debolsillo); autores `1` a `4`.
 
-Para ver qué cambia de un ejercicio al siguiente: `git diff t07-ej4 t07-ej5`.
+Las skills y el agente del tema 08.2 están en `.claude/`.
+
+Para ver qué cambia de un ejercicio al siguiente: `git diff t10-ej4 t10-ej5`.
+
+### Notas del tema 10
+
+- Ejercicio 10.2: sin `@Repository` en `BookDaoImpl`, el arranque falla con `required a bean of type
+  '…persistence.dao.BookDao' that could not be found`.
+- No se migra `BookDaoFile` (ejercicio 8.8): la API usa el DAO en memoria.
