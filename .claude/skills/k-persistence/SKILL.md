@@ -1,6 +1,6 @@
 ---
 name: k-persistence
-description: Reglas de la capa de persistencia (DAO, entidades, mappers de entidad e implementaciones de repositorio). Úsala cuando crees o modifiques DAO, entidades, repositorios o el almacenamiento en memoria o en fichero.
+description: Reglas de la capa de persistencia (DAO, entidades, mappers de entidad e implementaciones de repositorio). Úsala cuando crees o modifiques DAO, entidades, repositorios, el almacenamiento en memoria o en fichero, o llamadas HTTP a otra aplicación con RestClient.
 ---
 
 # Persistencia
@@ -19,6 +19,11 @@ Todo cuelga de `es.cesguiro.bookstore.persistence`:
 - `repository.impl`: `BookRepositoryImpl`, `PublisherRepositoryImpl`, `AuthorRepositoryImpl`.
 - `repository.mapper`: `BookEntityMapper`, `PublisherEntityMapper`, `AuthorEntityMapper`, con métodos estáticos
   `toDomain` y `toEntity`.
+
+Para la disponibilidad: `dao.StockDao` (`Optional<StockEntity> findByIsbn(String)`), `dao.impl.StockDaoRest`,
+`dao.entity.StockEntity(String isbn, int units, int deliveryDays)` (los mismos campos que el JSON de la
+distribuidora), `repository.impl.AvailabilityRepositoryImpl` y `repository.mapper.StockEntityMapper` (solo
+`toDomain`).
 
 Las búsquedas de un solo elemento devuelven `Optional`.
 
@@ -51,13 +56,27 @@ Terramar.»).
 | 2 | 9788497596800 | Buenos presagios | Un ángel y un demonio contra el fin del mundo. | 384 | 1990-05-01 | 12.95 | 10 | 2 | 2, 3 |
 | 3 | 9788445077528 | Un mago de Terramar | El aprendizaje del mago Ged. | 224 | 1968-11-01 | 17.50 | 5 | 1 | 4 |
 
+## DAO contra otra aplicación
+
+- La llamada HTTP está en el DAO, nunca en el repositorio ni en el service.
+- `StockDaoRest(RestClient)`: `GET /stock/{isbn}`, `retrieve()` y `body(StockEntity.class)`, devuelto con
+  `Optional.ofNullable`.
+- La URL base y los tiempos de espera no van en el DAO: el `RestClient` es un bean de `config.AppConfig`, creado
+  con el `RestClient.Builder` de Spring Boot y `app.distributor.url`.
+- Traducción de errores, en este orden:
+  1. `HttpClientErrorException.NotFound` → `Optional.empty()` (no distribuyen ese libro).
+  2. `RestClientException` (la clase base: 4xx, 5xx, sin conexión, timeout, respuesta ilegible) →
+     `domain.exception.DistributorException`, con la causa.
+- No captures solo `ResourceAccessException`: un `500` no es de ese tipo y llegaría al cliente.
+
 ## Reglas de negocio
 
 Aquí no hay reglas de negocio.
 
 ## Reglas de dependencia (DIP)
 
-- `persistence` importa `domain.model` y `domain.repository`. Nada de `controller`.
+- `persistence` importa `domain.model`, `domain.repository` y `domain.exception.DistributorException`. Nada de
+  `controller`.
 - Cada `*RepositoryImpl` implementa la interfaz de `domain.repository`.
 
 ## DTO y mappers
@@ -67,7 +86,7 @@ Aquí no hay reglas de negocio.
 
 ## Inyección de dependencias
 
-`@Repository` en los tres `*RepositoryImpl` y los tres `*DaoImpl`. Cada repositorio recibe su DAO (la interfaz) por
+`@Repository` en todos los `*RepositoryImpl`, los tres `*DaoImpl` y `StockDaoRest`. Cada repositorio recibe su DAO (la interfaz) por
 constructor, en un atributo `final`, sin `@Autowired`: ensambla Spring.
 
 ## Ejemplo mínimo

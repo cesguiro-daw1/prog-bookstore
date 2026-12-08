@@ -11,13 +11,16 @@ Todo cuelga de `es.cesguiro.bookstore.domain`:
 
 - `model`: `Book`, `Author`, `Publisher` (clases, atributos `private final`, getters `getXxx()`, `toString()`,
   ningún setter) y el record `Page<T>(List<T> content, int page, int size, long totalElements)` con
-  `int totalPages()` (`Math.ceilDiv`).
+  `int totalPages()` (`Math.ceilDiv`), y el record `Availability(int units, int deliveryDays)`.
 - `exception`: `BusinessException` y `ResourceNotFoundException`, extienden `RuntimeException` y reciben el
-  mensaje en el constructor.
+  mensaje en el constructor. `DistributorException(Throwable cause)`, también `RuntimeException`, con el mensaje
+  «No se ha podido consultar a la distribuidora».
 - `repository`: `BookRepository` (`Page<Book> findPage(String title, int page, int size)`,
   `Optional<Book> findByIsbn(String)`, `Book create(Book)`, `Book update(Book)`, `void delete(String isbn)`),
-  `PublisherRepository` y `AuthorRepository` (`findById(long)`, con `Optional`).
-- `service`: `BookService`, con las mismas operaciones que el repositorio, pero `Book findByIsbn(String)`.
+  `PublisherRepository` y `AuthorRepository` (`findById(long)`, con `Optional`) y `AvailabilityRepository`
+  (`Optional<Availability> findByIsbn(String)`).
+- `service`: `BookService`, con las mismas operaciones que el repositorio, pero `Book findByIsbn(String)`, y
+  `Optional<Availability> findAvailability(String isbn)`.
 - `service.impl`: `BookServiceImpl`.
 
 ## Modelo
@@ -50,9 +53,16 @@ En `BookServiceImpl` (exigen consultar datos):
 - `delete`: el libro debe existir (`ResourceNotFoundException`).
 - `findByIsbn`: si no existe, `ResourceNotFoundException` con el ISBN en el mensaje.
 
+## Datos no imprescindibles
+
+Cuando falla un dato sin el que la operación sigue teniendo sentido (la disponibilidad, que da otra aplicación),
+**decide el service**: captura `DistributorException`, escribe un `warn` en el log con la excepción y devuelve
+`Optional.empty()`. La excepción no llega al controller. Si el dato fuera imprescindible, no se capturaría.
+
 ## Reglas de dependencia (DIP)
 
-- `domain` solo importa del JDK, de `domain` y, únicamente en `BookServiceImpl`, la anotación `@Service`.
+- `domain` solo importa del JDK y de `domain`. Única excepción, `BookServiceImpl`: la anotación `@Service` y el
+  `Logger` de SLF4J.
 - Ninguna otra anotación ni clase de Spring (nada de `@ResponseStatus` en las excepciones).
 - Las interfaces de repositorio son del dominio; las implementa `persistence`.
 
@@ -62,7 +72,7 @@ En `domain` no hay DTO, entidades ni mappers: solo entra y sale el modelo.
 
 ## Inyección de dependencias
 
-`@Service` en `BookServiceImpl(BookRepository, PublisherRepository, AuthorRepository)`, atributos `final`. Un solo
+`@Service` en `BookServiceImpl(BookRepository, PublisherRepository, AuthorRepository, AvailabilityRepository)`, atributos `final`. Un solo
 constructor, sin `@Autowired` y sin `new` de implementaciones: ensambla Spring.
 
 ## Ejemplo mínimo

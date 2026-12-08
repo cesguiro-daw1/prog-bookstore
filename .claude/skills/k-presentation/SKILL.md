@@ -9,17 +9,28 @@ description: Reglas de la capa de presentación REST con Spring (controller, DTO
 
 La skill se llama `presentation`; el paquete, `es.cesguiro.bookstore.controller`:
 
-- `BookController` y `GlobalExceptionHandler`.
+- `BookController`, `DistributorBookController` y `GlobalExceptionHandler`.
 - `dto`: records `BookCreateRequest(isbn, title, synopsis, pageCount, publicationDate, basePrice,
   discountPercentage, Long publisherId, List<Long> authorIds)`, `BookUpdateRequest` (igual, sin `isbn`),
-  `BookResponse(isbn, title, synopsis, pageCount, publicationDate, price, String publisher, List<String> authors)`,
+  `BookResponse(isbn, title, synopsis, pageCount, publicationDate, price, String publisher, List<String> authors,
+  AvailabilityResponse availability)`, `AvailabilityResponse(int units, int deliveryDays)`,
+  `NewReleaseRequest` (como `BookCreateRequest`, sin `discountPercentage`),
   `BookSummaryResponse(isbn, title, List<String> authors)`,
   `PageResponse<T>(content, page, size, totalElements, totalPages)` y `ApiError(int status, String message,
-  Instant timestamp)`.
+  Instant timestamp)`. En las peticiones, `pageCount` y `discountPercentage` son `int`.
 - `mapper`: `BookMapper`, estático: `toDomain(BookCreateRequest)`, `toDomain(String isbn, BookUpdateRequest)`,
-  `toResponse`, `toSummaryResponse` y `toPageResponse`.
+  `toResponse(Book)`, `toResponse(Book, Optional<Availability>)`, `toSummaryResponse` y `toPageResponse`; y
+  `NewReleaseMapper.toDomain(NewReleaseRequest)`, con descuento 0. Cada mapper es independiente: no usa métodos
+  del otro.
 - `filter`: `AuditLogFilter` (`OncePerRequestFilter`, `@Component`): registra método, ruta, estado y duración.
-- `es.cesguiro.bookstore.config.AppConfig` (`@Configuration`) declara el `@Bean Clock`.
+- `es.cesguiro.bookstore.config.AppConfig` (`@Configuration`) declara el `@Bean Clock` y el
+  `@Bean RestClient distributorRestClient(RestClient.Builder, @Value("${app.distributor.url}") String)`.
+
+## Cuándo crear un controller nuevo
+
+Cuando quien llama es otro cliente (otra aplicación) que necesita datos u operaciones distintos, cuyo contrato debe
+poder cambiar sin afectar al front o que tendrá otra seguridad. Lleva sus DTO y su mapper, pero **usa el mismo
+service**: las reglas no se duplican. Si web y móvil consumen exactamente lo mismo, el controller es el mismo.
 
 ## Reglas de negocio
 
@@ -47,6 +58,14 @@ si no, `ResponseStatusException` con `400`. `page` vale 0 por defecto.
 | `POST` | `201` + `Location` + `BookResponse` |
 | `PUT /{isbn}` | `200` con `BookResponse` |
 | `DELETE /{isbn}` | `204` |
+
+- `GET /{isbn}` busca primero el libro (si no existe, `404` sin preguntar fuera) y después
+  `bookService.findAvailability`. Sin disponibilidad, `availability` es `null`. El listado, el alta y la
+  modificación no la consultan.
+
+| Operación (`/api/distributor/v1/books`, `DistributorBookController`) | Éxito |
+|---|---|
+| `POST` | `201` sin cuerpo, con `Location` a `/api/v1/books/{isbn}` |
 
 ## Errores
 
