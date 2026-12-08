@@ -10,18 +10,23 @@ import es.cesguiro.bookstore.back.persistence.dao.AuthorDao;
 import es.cesguiro.bookstore.back.persistence.dao.BookDao;
 import es.cesguiro.bookstore.back.persistence.dao.PublisherDao;
 import es.cesguiro.bookstore.back.persistence.dao.impl.AuthorDaoImpl;
+import es.cesguiro.bookstore.back.persistence.dao.impl.BookDaoFile;
 import es.cesguiro.bookstore.back.persistence.dao.impl.BookDaoImpl;
 import es.cesguiro.bookstore.back.persistence.dao.impl.PublisherDaoImpl;
 import es.cesguiro.bookstore.back.persistence.repository.impl.AuthorRepositoryImpl;
 import es.cesguiro.bookstore.back.persistence.repository.impl.BookRepositoryImpl;
 import es.cesguiro.bookstore.back.persistence.repository.impl.PublisherRepositoryImpl;
 
+import java.nio.file.Path;
+
 public class AppConfig {
 
     public static BeanContainer createContainer() {
         BeanContainer container = new BeanContainer();
 
-        container.register(BookDao.class, new BookDaoImpl());
+        // Para volver a la memoria: container.register(BookDao.class, new BookDaoImpl());
+        container.register(BookDao.class,
+                new BookDaoFile(Path.of("books.txt"), new BookDaoImpl().findAll()));
         container.register(PublisherDao.class, new PublisherDaoImpl());
         container.register(AuthorDao.class, new AuthorDaoImpl());
 
