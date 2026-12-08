@@ -10,4 +10,6 @@ public interface BookRepository {
     List<Book> findAll();
 
     Optional<Book> findByIsbn(String isbn);
+
+    Book create(Book book);
 }

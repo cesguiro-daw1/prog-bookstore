@@ -7,6 +7,11 @@ public class Author {
     private final String nationality;
     private final String biography;
 
+    // Referencia a un autor por su id: el service carga el resto de datos
+    public Author(long id) {
+        this(id, null, null, null);
+    }
+
     public Author(long id, String name, String nationality, String biography) {
         this.id = id;
         this.name = name;

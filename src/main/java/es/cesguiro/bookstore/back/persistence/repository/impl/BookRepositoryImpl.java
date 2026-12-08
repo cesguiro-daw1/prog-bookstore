@@ -27,4 +27,9 @@ public class BookRepositoryImpl implements BookRepository {
     public Optional<Book> findByIsbn(String isbn) {
         return bookDao.findByIsbn(isbn).map(BookEntityMapper::toDomain);
     }
+
+    @Override
+    public Book create(Book book) {
+        return BookEntityMapper.toDomain(bookDao.create(BookEntityMapper.toEntity(book)));
+    }
 }

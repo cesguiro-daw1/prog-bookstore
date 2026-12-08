@@ -10,4 +10,6 @@ public interface BookDao {
     List<BookEntity> findAll();
 
     Optional<BookEntity> findByIsbn(String isbn);
+
+    BookEntity create(BookEntity book);
 }

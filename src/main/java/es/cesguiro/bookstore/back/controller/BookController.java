@@ -1,8 +1,10 @@
 package es.cesguiro.bookstore.back.controller;
 
+import es.cesguiro.bookstore.back.controller.dto.BookCreateRequest;
 import es.cesguiro.bookstore.back.controller.dto.BookResponse;
 import es.cesguiro.bookstore.back.controller.dto.Response;
 import es.cesguiro.bookstore.back.controller.mapper.BookMapper;
+import es.cesguiro.bookstore.back.domain.exception.BusinessException;
 import es.cesguiro.bookstore.back.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.back.domain.model.Book;
 import es.cesguiro.bookstore.back.domain.service.BookService;
@@ -29,6 +31,15 @@ public class BookController {
             Book book = bookService.findByIsbn(isbn);
             return new Response<>(true, "Libro encontrado", BookMapper.toResponse(book));
         } catch (ResourceNotFoundException e) {
+            return new Response<>(false, e.getMessage(), null);
+        }
+    }
+
+    public Response<BookResponse> create(BookCreateRequest request) {
+        try {
+            Book book = bookService.create(BookMapper.toDomain(request));
+            return new Response<>(true, "Libro creado", BookMapper.toResponse(book));
+        } catch (BusinessException e) {
             return new Response<>(false, e.getMessage(), null);
         }
     }

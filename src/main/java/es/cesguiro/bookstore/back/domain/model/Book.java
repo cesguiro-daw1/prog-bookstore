@@ -58,6 +58,12 @@ public class Book {
         this.authors = List.copyOf(authors);
     }
 
+    // Copia del libro con la editorial y los autores completos
+    public Book withRelations(Publisher publisher, List<Author> authors) {
+        return new Book(id, isbn, title, synopsis, pageCount, publicationDate,
+                basePrice, discountPercentage, publisher, authors);
+    }
+
     public long getId() {
         return id;
     }
