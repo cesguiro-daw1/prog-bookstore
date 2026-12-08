@@ -13,6 +13,7 @@ commit y su tag, así que puedes ver el código tal como queda al terminarlo.
 | [09 - APIs REST](https://cesguiro.es/doku.php?id=clase:daw:prog:api) | `t09-ej1` … `t09-ej6` (ejercicios 9.1 a 9.6) |
 | [10 - Spring Boot](https://cesguiro.es/doku.php?id=clase:daw:prog:spring) | `t10-ej1` … `t10-ej8` |
 | [11 - Comunicación entre aplicaciones](https://cesguiro.es/doku.php?id=clase:daw:prog:comunicacion) | `t11-ej2` … `t11-ej7` (el 11.1 está en [prog-distributor](https://github.com/cesguiro-daw1/prog-distributor)) |
+| [12 - Autenticación y autorización](https://cesguiro.es/doku.php?id=clase:daw:prog:login) | `t12-ej1` … `t12-ej8` |
 
 ## Tema 09
 
@@ -33,7 +34,7 @@ Necesitas JDK 25.
 ```bash
 git clone https://github.com/cesguiro-daw1/prog-bookstore.git
 cd prog-bookstore
-git checkout t11-ej7          # el ejercicio que quieras ver
+git checkout t12-ej8          # el ejercicio que quieras ver
 ```
 
 Desde el tema 10 es una API con Spring Boot en el puerto 8080 (configurable en `.env`, ver `.env.example`):
@@ -42,6 +43,13 @@ Desde el tema 10 es una API con Spring Boot en el puerto 8080 (configurable en `
 ./mvnw spring-boot:run
 curl -i http://localhost:8080/api/v1/books
 ```
+
+Desde el ejercicio 12.7 hacen falta dos API Keys: copia `.env.example` como `.env` y da valor a
+`BOOKSTORE_API_KEY` y `DISTRIBUTOR_API_KEY` (cada una, con `openssl rand -base64 32`). La segunda debe ser la misma
+que en la distribuidora. Sin ellas la aplicación no arranca.
+
+Para crear libros (tema 12) hay que iniciar sesión con `admin` / `admin1234`; `ana` / `ana1234` no tiene permiso.
+Son usuarios de prueba, solo para usar en local.
 
 Hasta el tema 08.2 (`t07-…`, `t08-…`) es una aplicación de consola, y necesitas Maven:
 
