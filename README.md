@@ -9,7 +9,7 @@ commit y su tag, así que puedes ver el código tal como queda al terminarlo.
 |---|---|
 | [07 - Paquetes, librerías y Maven](https://cesguiro.es/doku.php?id=clase:daw:prog:librerias) | `t07-ej1` … `t07-ej5` |
 | [08 - Arquitectura por capas](https://cesguiro.es/doku.php?id=clase:daw:prog:arquitectura) | `t08-ej1` … `t08-ej9` (ejercicios 8.1 a 8.9) |
-| [08.2 - Skills y agentes](https://cesguiro.es/doku.php?id=clase:daw:prog:ia_skills) | `t08.2-ej1` … `t08.2-ej6` (ejercicios 9.1 a 9.6) |
+| [08.2 - Skills y agentes](https://cesguiro.es/doku.php?id=clase:daw:prog:ia_skills) | `t08.2-ej1` … `t08.2-ej6` (ejercicios 8.2.1 a 8.2.6) |
 | [09 - APIs REST](https://cesguiro.es/doku.php?id=clase:daw:prog:api) | `t09-ej1` … `t09-ej6` (ejercicios 9.1 a 9.6) |
 | [10 - Spring Boot](https://cesguiro.es/doku.php?id=clase:daw:prog:spring) | `t10-ej1` … `t10-ej8` |
 
