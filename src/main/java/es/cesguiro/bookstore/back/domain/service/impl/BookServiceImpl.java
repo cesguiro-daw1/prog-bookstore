@@ -3,7 +3,7 @@ package es.cesguiro.bookstore.back.domain.service.impl;
 import es.cesguiro.bookstore.back.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.back.domain.model.Book;
 import es.cesguiro.bookstore.back.domain.service.BookService;
-import es.cesguiro.bookstore.back.persistence.repository.BookRepository;
+import es.cesguiro.bookstore.back.domain.repository.BookRepository;
 
 import java.util.List;
 

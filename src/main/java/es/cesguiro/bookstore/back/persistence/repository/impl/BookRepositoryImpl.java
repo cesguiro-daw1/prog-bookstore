@@ -1,7 +1,7 @@
 package es.cesguiro.bookstore.back.persistence.repository.impl;
 
 import es.cesguiro.bookstore.back.domain.model.Book;
-import es.cesguiro.bookstore.back.persistence.repository.BookRepository;
+import es.cesguiro.bookstore.back.domain.repository.BookRepository;
 import es.cesguiro.bookstore.back.persistence.dao.BookDao;
 
 import java.util.List;

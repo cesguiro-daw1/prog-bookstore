@@ -1,0 +1,29 @@
+@startuml
+allowmixing
+skinparam shadowing false
+
+package controller {
+  class BookController
+}
+
+package domain {
+  interface BookService
+  class BookServiceImpl
+  interface BookRepository
+  class Book
+}
+
+package persistence {
+  class BookRepositoryImpl
+  interface BookDao
+  class BookDaoImpl
+}
+
+BookController -right-> BookService
+BookServiceImpl ..|> BookService
+BookServiceImpl -right-> BookRepository
+BookRepositoryImpl .left.|> BookRepository : implementa
+BookRepositoryImpl -left-> Book
+BookRepositoryImpl -right-> BookDao
+BookDaoImpl ..|> BookDao
+@enduml

@@ -1,4 +1,4 @@
-package es.cesguiro.bookstore.back.persistence.repository;
+package es.cesguiro.bookstore.back.domain.repository;
 
 import es.cesguiro.bookstore.back.domain.model.Book;
 

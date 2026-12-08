@@ -5,7 +5,7 @@ import es.cesguiro.bookstore.back.domain.service.BookService;
 import es.cesguiro.bookstore.back.domain.service.impl.BookServiceImpl;
 import es.cesguiro.bookstore.back.persistence.dao.BookDao;
 import es.cesguiro.bookstore.back.persistence.dao.impl.BookDaoImpl;
-import es.cesguiro.bookstore.back.persistence.repository.BookRepository;
+import es.cesguiro.bookstore.back.domain.repository.BookRepository;
 import es.cesguiro.bookstore.back.persistence.repository.impl.BookRepositoryImpl;
 
 public class AppConfig {
