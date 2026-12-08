@@ -7,20 +7,18 @@ description: Reglas de la capa de dominio (modelo, excepciones, servicios e inte
 
 ## Paquetes y nombres
 
-Todo cuelga de `es.cesguiro.bookstore.back.domain`:
+Todo cuelga de `es.cesguiro.bookstore.domain`:
 
-- `model`: `Book`, `Author`, `Publisher`. Clases (no records), atributos `private final`, getters `getXxx()`,
-  `toString()` y ningún setter.
+- `model`: `Book`, `Author`, `Publisher` (clases, atributos `private final`, getters `getXxx()`, `toString()`,
+  ningún setter) y el record `Page<T>(List<T> content, int page, int size, long totalElements)` con
+  `int totalPages()` (`Math.ceilDiv`).
 - `exception`: `BusinessException` y `ResourceNotFoundException`, extienden `RuntimeException` y reciben el
   mensaje en el constructor.
-- `repository`: interfaces `BookRepository` (`findAll()`, `findByIsbn(String)`, `create(Book)`),
-  `PublisherRepository` y `AuthorRepository` (`findById(long)`).
-- `service`: interfaz `BookService` (`findAll()`, `findByIsbn(String)`, `create(Book)`).
+- `repository`: `BookRepository` (`Page<Book> findPage(String title, int page, int size)`,
+  `Optional<Book> findByIsbn(String)`, `Book create(Book)`, `Book update(Book)`, `void delete(String isbn)`),
+  `PublisherRepository` y `AuthorRepository` (`findById(long)`, con `Optional`).
+- `service`: `BookService`, con las mismas operaciones que el repositorio, pero `Book findByIsbn(String)`.
 - `service.impl`: `BookServiceImpl`.
-
-Las búsquedas de un solo elemento en un repositorio devuelven `Optional`. `findAll()` devuelve `List<Book>`;
-`create(Book)` devuelve el `Book` guardado, tanto en el repositorio como en el service; `BookService.findByIsbn`
-devuelve `Book`.
 
 ## Modelo
 
@@ -48,11 +46,14 @@ En `BookServiceImpl` (exigen consultar datos):
 
 - `create`: el ISBN no puede existir ya; la editorial y todos los autores deben existir. Si no, `BusinessException`.
   Guarda el libro con las relaciones completas.
+- `update`: el libro debe existir (`ResourceNotFoundException`); editorial y autores, como en `create`.
+- `delete`: el libro debe existir (`ResourceNotFoundException`).
 - `findByIsbn`: si no existe, `ResourceNotFoundException` con el ISBN en el mensaje.
 
 ## Reglas de dependencia (DIP)
 
-- `domain` solo importa del JDK y de `domain`.
+- `domain` solo importa del JDK, de `domain` y, únicamente en `BookServiceImpl`, la anotación `@Service`.
+- Ninguna otra anotación ni clase de Spring (nada de `@ResponseStatus` en las excepciones).
 - Las interfaces de repositorio son del dominio; las implementa `persistence`.
 
 ## DTO y mappers
@@ -61,8 +62,8 @@ En `domain` no hay DTO, entidades ni mappers: solo entra y sale el modelo.
 
 ## Inyección de dependencias
 
-`BookServiceImpl(BookRepository, PublisherRepository, AuthorRepository)`, atributos `final`. Sin `new` de
-implementaciones: ensambla `AppConfig`.
+`@Service` en `BookServiceImpl(BookRepository, PublisherRepository, AuthorRepository)`, atributos `final`. Un solo
+constructor, sin `@Autowired` y sin `new` de implementaciones: ensambla Spring.
 
 ## Ejemplo mínimo
 

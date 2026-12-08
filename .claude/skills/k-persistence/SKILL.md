@@ -7,14 +7,15 @@ description: Reglas de la capa de persistencia (DAO, entidades, mappers de entid
 
 ## Paquetes y nombres
 
-Todo cuelga de `es.cesguiro.bookstore.back.persistence`:
+Todo cuelga de `es.cesguiro.bookstore.persistence`:
 
-- `dao`: interfaces `BookDao` (`findAll()`, `findByIsbn(String)`, `create(BookEntity)`), `PublisherDao` y
-  `AuthorDao` (`findById(long)`).
+- `dao`: interfaces `BookDao` (`findPage(title, page, size)`, `long count(title)`, `findByIsbn(String)`,
+  `create(BookEntity)`, `update(BookEntity)`, `delete(String isbn)`), `PublisherDao` y `AuthorDao`
+  (`findById(long)`). `findPage` devuelve `List<BookEntity>`; `create` y `update`, `BookEntity`.
 - `dao.entity`: records `BookEntity`, `PublisherEntity(id, name)` y
   `AuthorEntity(id, name, nationality, biography)`. `BookEntity` tiene los mismos componentes que el
   constructor de `Book`, en el mismo orden, con `PublisherEntity` y `List<AuthorEntity>`.
-- `dao.impl`: `BookDaoImpl`, `BookDaoFile`, `PublisherDaoImpl`, `AuthorDaoImpl` y `SampleData`.
+- `dao.impl`: `BookDaoImpl`, `PublisherDaoImpl`, `AuthorDaoImpl` y `SampleData`.
 - `repository.impl`: `BookRepositoryImpl`, `PublisherRepositoryImpl`, `AuthorRepositoryImpl`.
 - `repository.mapper`: `BookEntityMapper`, `PublisherEntityMapper`, `AuthorEntityMapper`, con métodos estáticos
   `toDomain` y `toEntity`.
@@ -23,14 +24,11 @@ Las búsquedas de un solo elemento devuelven `Optional`.
 
 ## DAO
 
-- `BookDaoImpl()`: lista en memoria. `create` asigna `id = máximo + 1`. `findAll` devuelve una copia.
-- `BookDaoFile(Path file, List<BookEntity> initialBooks)`: un libro por línea, campos separados por tabuladores
-  y cuatro campos por autor al final.
-  Orden: `id, isbn, title, synopsis, pageCount, publicationDate, basePrice, discountPercentage, publisherId,
-  publisherName` y, por cada autor, `id, name, nationality, biography`. Un valor `null` se escribe vacío; los
-  tabuladores y saltos de línea de un texto se cambian por espacios. `create` asigna `id = máximo + 1` y reescribe
-  el fichero. Si el fichero no existe, lo crea con `initialBooks`. Las `IOException` se
-  envuelven en `UncheckedIOException`.
+- `BookDaoImpl()`: en memoria, con `ConcurrentHashMap` (clave, el ISBN) y `AtomicLong` para los `id`: es un
+  singleton que atiende a varios clientes a la vez.
+- `findPage` filtra por título sin distinguir mayúsculas, ordena por título e ISBN y solo después recorta.
+  `count` cuenta los que cumplen el filtro. **No existe `findAll`.**
+- `update` reemplaza el libro con ese ISBN y conserva su `id`.
 - `SampleData` (visibilidad de paquete) contiene las editoriales y autores compartidos:
 
 | Editorial | Autor |
@@ -60,7 +58,7 @@ Aquí no hay reglas de negocio.
 ## Reglas de dependencia (DIP)
 
 - `persistence` importa `domain.model` y `domain.repository`. Nada de `controller`.
-- Cada `*RepositoryImpl` implementa la interfaz de `back.domain.repository`.
+- Cada `*RepositoryImpl` implementa la interfaz de `domain.repository`.
 
 ## DTO y mappers
 
@@ -69,7 +67,8 @@ Aquí no hay reglas de negocio.
 
 ## Inyección de dependencias
 
-Cada repositorio recibe su DAO (la interfaz) por constructor, en un atributo `final`. Ensambla `AppConfig`.
+`@Repository` en los tres `*RepositoryImpl` y los tres `*DaoImpl`. Cada repositorio recibe su DAO (la interfaz) por
+constructor, en un atributo `final`, sin `@Autowired`: ensambla Spring.
 
 ## Ejemplo mínimo
 
@@ -83,5 +82,6 @@ public Optional<Book> findByIsbn(String isbn) {
 ## Errores a evitar
 
 - Devolver una entidad desde un repositorio.
+- Pedir todos los libros al DAO para filtrar o paginar en el repositorio.
 - Comprobar descuentos, ISBN repetidos o calcular precios.
 - Lanzar `ResourceNotFoundException`: eso es del service.
