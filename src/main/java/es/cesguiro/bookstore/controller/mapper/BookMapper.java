@@ -3,6 +3,7 @@ package es.cesguiro.bookstore.controller.mapper;
 import es.cesguiro.bookstore.controller.dto.BookCreateRequest;
 import es.cesguiro.bookstore.controller.dto.BookResponse;
 import es.cesguiro.bookstore.controller.dto.BookSummaryResponse;
+import es.cesguiro.bookstore.controller.dto.BookUpdateRequest;
 import es.cesguiro.bookstore.controller.dto.PageResponse;
 import es.cesguiro.bookstore.domain.model.Author;
 import es.cesguiro.bookstore.domain.model.Book;
@@ -23,6 +24,12 @@ public class BookMapper {
                 request.discountPercentage(),
                 publisher,
                 authorIds.stream().filter(Objects::nonNull).map(Author::new).toList());
+    }
+
+    public static Book toDomain(String isbn, BookUpdateRequest request) {
+        return toDomain(new BookCreateRequest(isbn, request.title(), request.synopsis(),
+                request.pageCount(), request.publicationDate(), request.basePrice(),
+                request.discountPercentage(), request.publisherId(), request.authorIds()));
     }
 
     public static BookSummaryResponse toSummaryResponse(Book book) {

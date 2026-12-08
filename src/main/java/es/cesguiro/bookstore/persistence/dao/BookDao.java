@@ -15,4 +15,9 @@ public interface BookDao {
     Optional<BookEntity> findByIsbn(String isbn);
 
     BookEntity create(BookEntity book);
+
+    // Reemplaza el libro con ese ISBN y conserva su id
+    BookEntity update(BookEntity book);
+
+    void delete(String isbn);
 }

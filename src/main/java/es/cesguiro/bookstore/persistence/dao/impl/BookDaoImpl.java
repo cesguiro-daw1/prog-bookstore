@@ -66,6 +66,18 @@ public class BookDaoImpl implements BookDao {
         return created;
     }
 
+    @Override
+    public BookEntity update(BookEntity book) {
+        return books.computeIfPresent(book.isbn(), (isbn, old) -> new BookEntity(old.id(), isbn,
+                book.title(), book.synopsis(), book.pageCount(), book.publicationDate(),
+                book.basePrice(), book.discountPercentage(), book.publisher(), book.authors()));
+    }
+
+    @Override
+    public void delete(String isbn) {
+        books.remove(isbn);
+    }
+
     private Stream<BookEntity> filterByTitle(String title) {
         String text = title.toLowerCase();
         return books.values().stream()

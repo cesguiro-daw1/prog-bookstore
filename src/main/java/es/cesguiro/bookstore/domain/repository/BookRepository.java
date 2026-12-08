@@ -12,4 +12,8 @@ public interface BookRepository {
     Optional<Book> findByIsbn(String isbn);
 
     Book create(Book book);
+
+    Book update(Book book);
+
+    void delete(String isbn);
 }

@@ -36,4 +36,14 @@ public class BookRepositoryImpl implements BookRepository {
     public Book create(Book book) {
         return BookEntityMapper.toDomain(bookDao.create(BookEntityMapper.toEntity(book)));
     }
+
+    @Override
+    public Book update(Book book) {
+        return BookEntityMapper.toDomain(bookDao.update(BookEntityMapper.toEntity(book)));
+    }
+
+    @Override
+    public void delete(String isbn) {
+        bookDao.delete(isbn);
+    }
 }

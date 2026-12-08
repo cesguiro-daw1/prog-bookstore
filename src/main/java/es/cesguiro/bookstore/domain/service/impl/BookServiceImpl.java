@@ -46,6 +46,23 @@ public class BookServiceImpl implements BookService {
         if (bookRepository.findByIsbn(book.getIsbn()).isPresent()) {
             throw new BusinessException("Ya existe un libro con el ISBN " + book.getIsbn());
         }
+        return bookRepository.create(withRelations(book));
+    }
+
+    @Override
+    public Book update(Book book) {
+        findByIsbn(book.getIsbn());
+        return bookRepository.update(withRelations(book));
+    }
+
+    @Override
+    public void delete(String isbn) {
+        findByIsbn(isbn);
+        bookRepository.delete(isbn);
+    }
+
+    // Regla: la editorial y los autores deben existir
+    private Book withRelations(Book book) {
         Publisher publisher = publisherRepository.findById(book.getPublisher().getId())
                 .orElseThrow(() -> new BusinessException("La editorial no existe"));
         List<Author> authors = book.getAuthors().stream()
@@ -53,6 +70,6 @@ public class BookServiceImpl implements BookService {
                         .orElseThrow(() -> new BusinessException("No existe el autor " + author.getId())))
                 .toList();
 
-        return bookRepository.create(book.withRelations(publisher, authors));
+        return book.withRelations(publisher, authors);
     }
 }
