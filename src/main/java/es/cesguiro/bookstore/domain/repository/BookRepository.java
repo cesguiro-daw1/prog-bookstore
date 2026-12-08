@@ -1,13 +1,13 @@
 package es.cesguiro.bookstore.domain.repository;
 
 import es.cesguiro.bookstore.domain.model.Book;
+import es.cesguiro.bookstore.domain.model.Page;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface BookRepository {
 
-    List<Book> findAll();
+    Page<Book> findPage(String title, int page, int size);
 
     Optional<Book> findByIsbn(String isbn);
 

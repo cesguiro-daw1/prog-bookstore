@@ -1,12 +1,12 @@
 package es.cesguiro.bookstore.domain.service;
 
 import es.cesguiro.bookstore.domain.model.Book;
+import es.cesguiro.bookstore.domain.model.Page;
 
-import java.util.List;
 
 public interface BookService {
 
-    List<Book> findAll();
+    Page<Book> findPage(String title, int page, int size);
 
     Book findByIsbn(String isbn);
 

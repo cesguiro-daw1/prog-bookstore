@@ -2,6 +2,7 @@ package es.cesguiro.bookstore.persistence.repository.impl;
 
 import org.springframework.stereotype.Repository;
 import es.cesguiro.bookstore.domain.model.Book;
+import es.cesguiro.bookstore.domain.model.Page;
 import es.cesguiro.bookstore.domain.repository.BookRepository;
 import es.cesguiro.bookstore.persistence.dao.BookDao;
 import es.cesguiro.bookstore.persistence.repository.mapper.BookEntityMapper;
@@ -19,10 +20,11 @@ public class BookRepositoryImpl implements BookRepository {
     }
 
     @Override
-    public List<Book> findAll() {
-        return bookDao.findAll().stream()
+    public Page<Book> findPage(String title, int page, int size) {
+        List<Book> content = bookDao.findPage(title, page, size).stream()
                 .map(BookEntityMapper::toDomain)
                 .toList();
+        return new Page<>(content, page, size, bookDao.count(title));
     }
 
     @Override

@@ -5,6 +5,7 @@ import es.cesguiro.bookstore.domain.exception.BusinessException;
 import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.domain.model.Author;
 import es.cesguiro.bookstore.domain.model.Book;
+import es.cesguiro.bookstore.domain.model.Page;
 import es.cesguiro.bookstore.domain.model.Publisher;
 import es.cesguiro.bookstore.domain.repository.AuthorRepository;
 import es.cesguiro.bookstore.domain.repository.BookRepository;
@@ -29,8 +30,8 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<Book> findAll() {
-        return bookRepository.findAll();
+    public Page<Book> findPage(String title, int page, int size) {
+        return bookRepository.findPage(title, page, size);
     }
 
     @Override

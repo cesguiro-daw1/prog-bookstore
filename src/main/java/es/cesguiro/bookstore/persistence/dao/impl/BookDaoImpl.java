@@ -1,22 +1,28 @@
 package es.cesguiro.bookstore.persistence.dao.impl;
 
-import org.springframework.stereotype.Repository;
-import es.cesguiro.bookstore.persistence.dao.entity.BookEntity;
 import es.cesguiro.bookstore.persistence.dao.BookDao;
+import es.cesguiro.bookstore.persistence.dao.entity.BookEntity;
+import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 
+// El bean es un singleton que atiende a la vez a varios clientes: estructuras concurrentes
 @Repository
 public class BookDaoImpl implements BookDao {
 
-    private final List<BookEntity> books;
+    private final Map<String, BookEntity> books = new ConcurrentHashMap<>();
+    private final AtomicLong lastId = new AtomicLong();
 
     public BookDaoImpl() {
-        books = new ArrayList<>(List.of(
+        Stream.of(
                 new BookEntity(1, "9788445000663", "El hobbit", "El viaje de Bilbo Bolsón.", 288,
                         LocalDate.of(1937, 9, 21), new BigDecimal("19.95"), 0,
                         SampleData.MINOTAURO, List.of(SampleData.TOLKIEN)),
@@ -26,31 +32,43 @@ public class BookDaoImpl implements BookDao {
                 new BookEntity(3, "9788445077528", "Un mago de Terramar", "El aprendizaje del mago Ged.", 224,
                         LocalDate.of(1968, 11, 1), new BigDecimal("17.50"), 5,
                         SampleData.MINOTAURO, List.of(SampleData.LE_GUIN))
-        ));
+        ).forEach(book -> {
+            books.put(book.isbn(), book);
+            lastId.accumulateAndGet(book.id(), Math::max);
+        });
     }
 
     @Override
-    public List<BookEntity> findAll() {
-        return List.copyOf(books);
+    public List<BookEntity> findPage(String title, int page, int size) {
+        return filterByTitle(title)
+                .sorted(Comparator.comparing(BookEntity::title).thenComparing(BookEntity::isbn))
+                .skip((long) page * size)
+                .limit(size)
+                .toList();
+    }
+
+    @Override
+    public long count(String title) {
+        return filterByTitle(title).count();
     }
 
     @Override
     public Optional<BookEntity> findByIsbn(String isbn) {
-        for (BookEntity book : books) {
-            if (book.isbn().equals(isbn)) {
-                return Optional.of(book);
-            }
-        }
-        return Optional.empty();
+        return Optional.ofNullable(books.get(isbn));
     }
 
     @Override
     public BookEntity create(BookEntity book) {
-        long id = books.stream().mapToLong(BookEntity::id).max().orElse(0) + 1;
-        BookEntity created = new BookEntity(id, book.isbn(), book.title(), book.synopsis(),
-                book.pageCount(), book.publicationDate(), book.basePrice(),
+        BookEntity created = new BookEntity(lastId.incrementAndGet(), book.isbn(), book.title(),
+                book.synopsis(), book.pageCount(), book.publicationDate(), book.basePrice(),
                 book.discountPercentage(), book.publisher(), book.authors());
-        books.add(created);
+        books.put(created.isbn(), created);
         return created;
+    }
+
+    private Stream<BookEntity> filterByTitle(String title) {
+        String text = title.toLowerCase();
+        return books.values().stream()
+                .filter(book -> book.title().toLowerCase().contains(text));
     }
 }

@@ -7,7 +7,10 @@ import java.util.Optional;
 
 public interface BookDao {
 
-    List<BookEntity> findAll();
+    // Libros cuyo título contiene el texto, ordenados por título; solo la página pedida
+    List<BookEntity> findPage(String title, int page, int size);
+
+    long count(String title);
 
     Optional<BookEntity> findByIsbn(String isbn);
 

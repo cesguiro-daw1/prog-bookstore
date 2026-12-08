@@ -2,8 +2,11 @@ package es.cesguiro.bookstore.controller.mapper;
 
 import es.cesguiro.bookstore.controller.dto.BookCreateRequest;
 import es.cesguiro.bookstore.controller.dto.BookResponse;
+import es.cesguiro.bookstore.controller.dto.BookSummaryResponse;
+import es.cesguiro.bookstore.controller.dto.PageResponse;
 import es.cesguiro.bookstore.domain.model.Author;
 import es.cesguiro.bookstore.domain.model.Book;
+import es.cesguiro.bookstore.domain.model.Page;
 import es.cesguiro.bookstore.domain.model.Publisher;
 
 import java.util.List;
@@ -20,6 +23,17 @@ public class BookMapper {
                 request.discountPercentage(),
                 publisher,
                 authorIds.stream().filter(Objects::nonNull).map(Author::new).toList());
+    }
+
+    public static BookSummaryResponse toSummaryResponse(Book book) {
+        return new BookSummaryResponse(book.getIsbn(), book.getTitle(),
+                book.getAuthors().stream().map(Author::getName).toList());
+    }
+
+    public static PageResponse<BookSummaryResponse> toPageResponse(Page<Book> page) {
+        return new PageResponse<>(
+                page.content().stream().map(BookMapper::toSummaryResponse).toList(),
+                page.page(), page.size(), page.totalElements(), page.totalPages());
     }
 
     public static BookResponse toResponse(Book book) {
