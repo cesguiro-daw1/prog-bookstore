@@ -2,6 +2,7 @@ package es.cesguiro.bookstore.front;
 
 import es.cesguiro.bookstore.back.controller.BookController;
 import es.cesguiro.bookstore.back.controller.dto.Response;
+import es.cesguiro.bookstore.back.domain.model.Author;
 import es.cesguiro.bookstore.back.domain.model.Book;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class BookConsole {
 
             switch (option) {
                 case "1" -> listBooks(bookController);
-                case "2" -> IO.println("Has pedido buscar un libro por ISBN");
+                case "2" -> findBook(bookController);
                 case "0" -> IO.println("Hasta pronto");
                 default -> IO.println("Opción no válida");
             }
@@ -31,6 +32,30 @@ public class BookConsole {
         IO.println(response.getMessage());
         for (Book book : response.getData()) {
             IO.println(book);
+        }
+    }
+
+    private static void findBook(BookController bookController) {
+        String isbn = IO.readln("ISBN: ").trim();
+        Response<Book> response = bookController.findByIsbn(isbn);
+        IO.println(response.getMessage());
+        if (response.isSuccess()) {
+            showBook(response.getData());
+        }
+    }
+
+    private static void showBook(Book book) {
+        IO.println("Título: " + book.getTitle());
+        IO.println("ISBN: " + book.getIsbn());
+        IO.println("Sinopsis: " + book.getSynopsis());
+        IO.println("Páginas: " + book.getPageCount());
+        IO.println("Publicación: " + book.getPublicationDate());
+        IO.println("Precio base: " + book.getBasePrice() + " €");
+        IO.println("Descuento: " + book.getDiscountPercentage() + " %");
+        IO.println("Editorial: " + book.getPublisher().getName());
+        IO.println("Autores:");
+        for (Author author : book.getAuthors()) {
+            IO.println("  - " + author.getName() + " (" + author.getNationality() + ")");
         }
     }
 }

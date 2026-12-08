@@ -8,6 +8,7 @@ import es.cesguiro.bookstore.back.persistence.dao.BookDao;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public class BookDaoImpl implements BookDao {
 
@@ -38,5 +39,15 @@ public class BookDaoImpl implements BookDao {
     @Override
     public List<Book> findAll() {
         return books;
+    }
+
+    @Override
+    public Optional<Book> findByIsbn(String isbn) {
+        for (Book book : books) {
+            if (book.getIsbn().equals(isbn)) {
+                return Optional.of(book);
+            }
+        }
+        return Optional.empty();
     }
 }

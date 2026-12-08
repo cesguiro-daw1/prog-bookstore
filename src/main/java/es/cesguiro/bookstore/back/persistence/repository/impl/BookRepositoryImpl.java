@@ -6,6 +6,7 @@ import es.cesguiro.bookstore.back.persistence.dao.BookDao;
 import es.cesguiro.bookstore.back.persistence.dao.impl.BookDaoImpl;
 
 import java.util.List;
+import java.util.Optional;
 
 public class BookRepositoryImpl implements BookRepository {
 
@@ -14,5 +15,10 @@ public class BookRepositoryImpl implements BookRepository {
     @Override
     public List<Book> findAll() {
         return bookDao.findAll();
+    }
+
+    @Override
+    public Optional<Book> findByIsbn(String isbn) {
+        return bookDao.findByIsbn(isbn);
     }
 }
