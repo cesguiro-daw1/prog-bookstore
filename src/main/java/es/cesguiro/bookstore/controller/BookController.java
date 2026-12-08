@@ -6,8 +6,6 @@ import es.cesguiro.bookstore.controller.dto.BookSummaryResponse;
 import es.cesguiro.bookstore.controller.dto.BookUpdateRequest;
 import es.cesguiro.bookstore.controller.dto.PageResponse;
 import es.cesguiro.bookstore.controller.mapper.BookMapper;
-import es.cesguiro.bookstore.domain.exception.BusinessException;
-import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.domain.model.Book;
 import es.cesguiro.bookstore.domain.service.BookService;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,44 +52,26 @@ public class BookController {
 
     @GetMapping("/{isbn}")
     public BookResponse findByIsbn(@PathVariable String isbn) {
-        try {
-            return BookMapper.toResponse(bookService.findByIsbn(isbn));
-        } catch (ResourceNotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
+        return BookMapper.toResponse(bookService.findByIsbn(isbn));
     }
 
     @PostMapping
     public ResponseEntity<BookResponse> create(@RequestBody BookCreateRequest request) {
-        try {
-            Book created = bookService.create(BookMapper.toDomain(request));
-            URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                    .path("/{isbn}")
-                    .build(created.getIsbn());
-            return ResponseEntity.created(location).body(BookMapper.toResponse(created));
-        } catch (BusinessException e) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
-        }
+        Book created = bookService.create(BookMapper.toDomain(request));
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{isbn}")
+                .build(created.getIsbn());
+        return ResponseEntity.created(location).body(BookMapper.toResponse(created));
     }
 
     @PutMapping("/{isbn}")
     public BookResponse update(@PathVariable String isbn, @RequestBody BookUpdateRequest request) {
-        try {
-            return BookMapper.toResponse(bookService.update(BookMapper.toDomain(isbn, request)));
-        } catch (ResourceNotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        } catch (BusinessException e) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
-        }
+        return BookMapper.toResponse(bookService.update(BookMapper.toDomain(isbn, request)));
     }
 
     @DeleteMapping("/{isbn}")
     public ResponseEntity<Void> delete(@PathVariable String isbn) {
-        try {
-            bookService.delete(isbn);
-            return ResponseEntity.noContent().build();
-        } catch (ResourceNotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
+        bookService.delete(isbn);
+        return ResponseEntity.noContent().build();
     }
 }
