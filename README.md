@@ -12,6 +12,7 @@ commit y su tag, así que puedes ver el código tal como queda al terminarlo.
 | [08.2 - Skills y agentes](https://cesguiro.es/doku.php?id=clase:daw:prog:ia_skills) | `t08.2-ej1` … `t08.2-ej6` (ejercicios 8.2.1 a 8.2.6) |
 | [09 - APIs REST](https://cesguiro.es/doku.php?id=clase:daw:prog:api) | `t09-ej1` … `t09-ej6` (ejercicios 9.1 a 9.6) |
 | [10 - Spring Boot](https://cesguiro.es/doku.php?id=clase:daw:prog:spring) | `t10-ej1` … `t10-ej8` |
+| [11 - Comunicación entre aplicaciones](https://cesguiro.es/doku.php?id=clase:daw:prog:comunicacion) | `t11-ej2` … `t11-ej7` (el 11.1 está en [prog-distributor](https://github.com/cesguiro-daw1/prog-distributor)) |
 
 ## Tema 09
 
@@ -32,7 +33,7 @@ Necesitas JDK 25.
 ```bash
 git clone https://github.com/cesguiro-daw1/prog-bookstore.git
 cd prog-bookstore
-git checkout t10-ej8          # el ejercicio que quieras ver
+git checkout t11-ej7          # el ejercicio que quieras ver
 ```
 
 Desde el tema 10 es una API con Spring Boot en el puerto 8080 (configurable en `.env`, ver `.env.example`):
@@ -50,6 +51,10 @@ java -cp target/classes es.cesguiro.bookstore.front.BookConsole
 ```
 
 Para crear un libro: editoriales `1` (Minotauro) y `2` (Debolsillo); autores `1` a `4`.
+
+Desde el ejercicio 11.2, la disponibilidad de un libro la da la distribuidora
+([prog-distributor](https://github.com/cesguiro-daw1/prog-distributor)), en `http://localhost:8081`
+(configurable con `DISTRIBUTOR_URL`). Si no está arrancada, el detalle responde con `"availability":null`.
 
 Las skills y el agente del tema 08.2 están en `.claude/`.
 
