@@ -3,9 +3,8 @@ package es.cesguiro.bookstore.front;
 import es.cesguiro.bookstore.back.AppConfig;
 import es.cesguiro.bookstore.back.BeanContainer;
 import es.cesguiro.bookstore.back.controller.BookController;
+import es.cesguiro.bookstore.back.controller.dto.BookResponse;
 import es.cesguiro.bookstore.back.controller.dto.Response;
-import es.cesguiro.bookstore.back.domain.model.Author;
-import es.cesguiro.bookstore.back.domain.model.Book;
 
 import java.util.List;
 
@@ -31,35 +30,33 @@ public class BookConsole {
     }
 
     private static void listBooks(BookController bookController) {
-        Response<List<Book>> response = bookController.findAll();
+        Response<List<BookResponse>> response = bookController.findAll();
         IO.println(response.getMessage());
-        for (Book book : response.getData()) {
-            IO.println(book);
+        for (BookResponse book : response.getData()) {
+            IO.println(book.isbn() + " - " + book.title() + " (" + book.price() + " €)");
         }
     }
 
     private static void findBook(BookController bookController) {
         String isbn = IO.readln("ISBN: ").trim();
-        Response<Book> response = bookController.findByIsbn(isbn);
+        Response<BookResponse> response = bookController.findByIsbn(isbn);
         IO.println(response.getMessage());
         if (response.isSuccess()) {
             showBook(response.getData());
         }
     }
 
-    private static void showBook(Book book) {
-        IO.println("Título: " + book.getTitle());
-        IO.println("ISBN: " + book.getIsbn());
-        IO.println("Sinopsis: " + book.getSynopsis());
-        IO.println("Páginas: " + book.getPageCount());
-        IO.println("Publicación: " + book.getPublicationDate());
-        IO.println("Precio base: " + book.getBasePrice() + " €");
-        IO.println("Descuento: " + book.getDiscountPercentage() + " %");
-        IO.println("Precio: " + book.getPrice() + " €");
-        IO.println("Editorial: " + book.getPublisher().getName());
+    private static void showBook(BookResponse book) {
+        IO.println("Título: " + book.title());
+        IO.println("ISBN: " + book.isbn());
+        IO.println("Sinopsis: " + book.synopsis());
+        IO.println("Páginas: " + book.pageCount());
+        IO.println("Publicación: " + book.publicationDate());
+        IO.println("Precio: " + book.price() + " €");
+        IO.println("Editorial: " + book.publisher());
         IO.println("Autores:");
-        for (Author author : book.getAuthors()) {
-            IO.println("  - " + author.getName() + " (" + author.getNationality() + ")");
+        for (String author : book.authors()) {
+            IO.println("  - " + author);
         }
     }
 }

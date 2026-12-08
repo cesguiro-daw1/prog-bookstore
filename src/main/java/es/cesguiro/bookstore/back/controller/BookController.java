@@ -1,6 +1,8 @@
 package es.cesguiro.bookstore.back.controller;
 
+import es.cesguiro.bookstore.back.controller.dto.BookResponse;
 import es.cesguiro.bookstore.back.controller.dto.Response;
+import es.cesguiro.bookstore.back.controller.mapper.BookMapper;
 import es.cesguiro.bookstore.back.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.back.domain.model.Book;
 import es.cesguiro.bookstore.back.domain.service.BookService;
@@ -15,13 +17,17 @@ public class BookController {
         this.bookService = bookService;
     }
 
-    public Response<List<Book>> findAll() {
-        return new Response<>(true, "Listado de libros", bookService.findAll());
+    public Response<List<BookResponse>> findAll() {
+        List<BookResponse> books = bookService.findAll().stream()
+                .map(BookMapper::toResponse)
+                .toList();
+        return new Response<>(true, "Listado de libros", books);
     }
 
-    public Response<Book> findByIsbn(String isbn) {
+    public Response<BookResponse> findByIsbn(String isbn) {
         try {
-            return new Response<>(true, "Libro encontrado", bookService.findByIsbn(isbn));
+            Book book = bookService.findByIsbn(isbn);
+            return new Response<>(true, "Libro encontrado", BookMapper.toResponse(book));
         } catch (ResourceNotFoundException e) {
             return new Response<>(false, e.getMessage(), null);
         }
