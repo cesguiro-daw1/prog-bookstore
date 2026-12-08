@@ -1,11 +1,14 @@
 package es.cesguiro.bookstore.domain.service.impl;
 
 import es.cesguiro.bookstore.domain.exception.BusinessException;
+import es.cesguiro.bookstore.domain.exception.DistributorException;
 import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.domain.model.Author;
+import es.cesguiro.bookstore.domain.model.Availability;
 import es.cesguiro.bookstore.domain.model.Book;
 import es.cesguiro.bookstore.domain.model.Publisher;
 import es.cesguiro.bookstore.domain.repository.AuthorRepository;
+import es.cesguiro.bookstore.domain.repository.AvailabilityRepository;
 import es.cesguiro.bookstore.domain.repository.BookRepository;
 import es.cesguiro.bookstore.domain.repository.PublisherRepository;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,6 +39,8 @@ class BookServiceImplTest {
     PublisherRepository publisherRepository;
     @Mock
     AuthorRepository authorRepository;
+    @Mock
+    AvailabilityRepository availabilityRepository;
 
     @InjectMocks
     BookServiceImpl bookService;
@@ -90,5 +96,21 @@ class BookServiceImplTest {
 
         assertEquals("Addison-Wesley", created.getPublisher().getName());
         assertEquals("Joshua Bloch", created.getAuthors().getFirst().getName());
+    }
+
+    @Test
+    void returnsAvailability() {
+        Availability availability = new Availability(12, 3);
+        when(availabilityRepository.findByIsbn(book.getIsbn())).thenReturn(Optional.of(availability));
+
+        assertEquals(Optional.of(availability), bookService.findAvailability(book.getIsbn()));
+    }
+
+    @Test
+    void returnsEmptyAvailabilityWhenDistributorFails() {
+        when(availabilityRepository.findByIsbn(book.getIsbn()))
+                .thenThrow(new DistributorException(new RuntimeException()));
+
+        assertTrue(bookService.findAvailability(book.getIsbn()).isEmpty());
     }
 }
