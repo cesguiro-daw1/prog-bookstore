@@ -1,5 +1,6 @@
 package es.cesguiro.bookstore.persistence.repository.impl;
 
+import org.springframework.stereotype.Repository;
 import es.cesguiro.bookstore.domain.model.Book;
 import es.cesguiro.bookstore.domain.repository.BookRepository;
 import es.cesguiro.bookstore.persistence.dao.BookDao;
@@ -8,6 +9,7 @@ import es.cesguiro.bookstore.persistence.repository.mapper.BookEntityMapper;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class BookRepositoryImpl implements BookRepository {
 
     private final BookDao bookDao;

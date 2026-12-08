@@ -1,5 +1,6 @@
 package es.cesguiro.bookstore.controller;
 
+import org.springframework.web.bind.annotation.RestController;
 import es.cesguiro.bookstore.controller.dto.BookCreateRequest;
 import es.cesguiro.bookstore.controller.dto.BookResponse;
 import es.cesguiro.bookstore.controller.dto.Response;
@@ -11,6 +12,7 @@ import es.cesguiro.bookstore.domain.service.BookService;
 
 import java.util.List;
 
+@RestController
 public class BookController {
 
     private final BookService bookService;

@@ -1,5 +1,6 @@
 package es.cesguiro.bookstore.persistence.dao.impl;
 
+import org.springframework.stereotype.Repository;
 import es.cesguiro.bookstore.persistence.dao.entity.BookEntity;
 import es.cesguiro.bookstore.persistence.dao.BookDao;
 
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class BookDaoImpl implements BookDao {
 
     private final List<BookEntity> books;

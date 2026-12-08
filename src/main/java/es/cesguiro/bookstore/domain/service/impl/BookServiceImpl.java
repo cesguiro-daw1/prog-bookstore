@@ -1,5 +1,6 @@
 package es.cesguiro.bookstore.domain.service.impl;
 
+import org.springframework.stereotype.Service;
 import es.cesguiro.bookstore.domain.exception.BusinessException;
 import es.cesguiro.bookstore.domain.exception.ResourceNotFoundException;
 import es.cesguiro.bookstore.domain.model.Author;
@@ -12,6 +13,7 @@ import es.cesguiro.bookstore.domain.service.BookService;
 
 import java.util.List;
 
+@Service
 public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
