@@ -28,6 +28,9 @@ public class Book {
         if (isbn == null || isbn.isBlank()) {
             throw new BusinessException("El ISBN es obligatorio");
         }
+        if (!hasValidCheckDigit(isbn)) {
+            throw new BusinessException("El ISBN " + isbn + " no es un ISBN-13 válido");
+        }
         if (title == null || title.isBlank()) {
             throw new BusinessException("El título es obligatorio");
         }
@@ -56,6 +59,19 @@ public class Book {
         this.discountPercentage = discountPercentage;
         this.publisher = publisher;
         this.authors = List.copyOf(authors);
+    }
+
+    // ISBN-13: la suma de los dígitos, multiplicados por 1 y 3 alternativamente, es múltiplo de 10
+    private static boolean hasValidCheckDigit(String isbn) {
+        if (!isbn.matches("\\d{13}")) {
+            return false;
+        }
+        int sum = 0;
+        for (int i = 0; i < isbn.length(); i++) {
+            int digit = Character.digit(isbn.charAt(i), 10);
+            sum += i % 2 == 0 ? digit : digit * 3;
+        }
+        return sum % 10 == 0;
     }
 
     // Copia del libro con la editorial y los autores completos

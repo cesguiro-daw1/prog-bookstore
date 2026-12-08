@@ -53,6 +53,18 @@ class BookTest {
     }
 
     @Test
+    void rejectsIsbnWithWrongCheckDigit() {
+        assertThrows(BusinessException.class,
+                () -> book("9780134685990", TITLE, BASE_PRICE, 0, PUBLISHER, AUTHORS));
+    }
+
+    @Test
+    void rejectsIsbnThatIsNotThirteenDigits() {
+        assertThrows(BusinessException.class,
+                () -> book("978-0134685991", TITLE, BASE_PRICE, 0, PUBLISHER, AUTHORS));
+    }
+
+    @Test
     void rejectsBlankTitle() {
         assertThrows(BusinessException.class,
                 () -> book(ISBN, " ", BASE_PRICE, 0, PUBLISHER, AUTHORS));
