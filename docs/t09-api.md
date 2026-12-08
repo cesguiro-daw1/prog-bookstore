@@ -34,3 +34,34 @@ Un `page` o `size` que no sea un número válido responde `400`. Una búsqueda s
 | `BookUpdateRequest` | Como `BookCreateRequest`, sin `isbn`: va en la URL |
 
 La página añade a `content` los campos `page`, `size`, `totalElements` y `totalPages`.
+
+## Ejercicio 8.2: contrato de error
+
+```java
+public record ApiError(int status, String message, Instant timestamp) {
+}
+```
+
+Libro inexistente, `404`:
+
+```json
+{ "status": 404, "message": "No existe ningún libro con el ISBN 9780000000000", "timestamp": "2026-12-06T10:15:30Z" }
+```
+
+ISBN repetido (regla de negocio), `422`:
+
+```json
+{ "status": 422, "message": "Ya existe un libro con el ISBN 9780134685991", "timestamp": "2026-12-06T10:15:30Z" }
+```
+
+JSON inválido, `400`:
+
+```json
+{ "status": 400, "message": "El cuerpo de la petición no es un JSON válido", "timestamp": "2026-12-06T10:15:30Z" }
+```
+
+Fallo interno, `500`. El mensaje es genérico: la traza se registra en el servidor y no se envía al cliente.
+
+```json
+{ "status": 500, "message": "Se ha producido un error interno", "timestamp": "2026-12-06T10:15:30Z" }
+```
